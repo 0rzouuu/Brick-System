@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>🌙 Brik El Ramadan - نظام البريك التونسي</title>
+    <style>
+        /* Same beautiful CSS as before */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2f3f 0%, #0d1b2a 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+        
+        .ramadan-lanterns {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .lantern {
+            font-size: clamp(1.5rem, 5vw, 3rem);
+            animation: sway 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 10px #ffd700);
+        }
+        
+        @keyframes sway {
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+            25% {
+                transform: rotate(5deg);
+            }
+            75% {
+                transform: rotate(-5deg);
+            }
+        }
+        
+        .moon-star {
+            text-align: center;
+            font-size: clamp(2rem, 6vw, 3rem);
+            margin: 5px 0;
+            color: #ffd700;
+            text-shadow: 0 0 15px #ffaa00;
+        }
+        
+        .ramadan-message {
+            text-align: center;
+            color: #ffd700;
+            font-size: clamp(1rem, 4vw, 1.5rem);
+            margin-bottom: 15px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 5px;
+        }
+        /* Mode indicator */
+        
+        .mode-indicator {
+            text-align: center;
+            padding: 8px;
+            border-radius: 50px;
+            margin: 10px 0;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .mode-online {
+            background: rgba(46, 204, 113, 0.2);
+            border: 2px solid #2ecc71;
+            color: #2ecc71;
+        }
+        
+        .mode-offline {
+            background: rgba(241, 196, 15, 0.2);
+            border: 2px solid #f1c40f;
+            color: #f1c40f;
+        }
+        
+        .mode-error {
+            background: rgba(231, 76, 60, 0.2);
+            border: 2px solid #e74c3c;
+            color: #e74c3c;
+        }
+        /* Panel Selection */
+        
+        .panel-selector {
+            display: flex;
+            justify-content: center;
+            gap: clamp(10px, 3vw, 30px);
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .panel-btn {
+            padding: clamp(12px, 3vw, 20px) clamp(20px, 5vw, 50px);
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(145deg, #2c3e50, #1e2b38);
+            color: #ffd700;
+            cursor: pointer;
+            border: 2px solid #ffd700;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            position: relative;
+        }
+        
+        .panel-btn.active {
+            background: linear-gradient(145deg, #ffd700, #ffaa00);
+            color: #1e2b38;
+            border-color: #fff;
+        }
+        
+        .order-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50px;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border: 2px solid #ffd700;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        /* Panels */
+        
+        .panel {
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid #ffd700;
+            border-radius: 25px;
+            padding: clamp(15px, 4vw, 30px);
+        }
+        
+        .panel.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Visitor Panel */
+        
+        .visitor-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .visitor-header h2 {
+            color: #ffd700;
+            font-size: clamp(1.8rem, 6vw, 2.5rem);
+            margin-bottom: 8px;
+        }
+        
+        .name-field {
+            margin-bottom: 25px;
+        }
+        
+        .name-field input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border: 2px solid #ffd700;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            text-align: center;
+        }
+        
+        .name-field input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+            text-align: center;
+        }
+        /* Ingredients Grid */
+        
+        .ingredients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: clamp(10px, 2vw, 20px);
+            margin: 20px 0;
+        }
+        
+        .ingredient-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: clamp(12px, 3vw, 20px);
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .ingredient-card:hover {
+            transform: scale(1.02);
+            background: rgba(255, 215, 0, 0.1);
+        }
+        
+        .ingredient-card.selected {
+            background: rgba(255, 215, 0, 0.3);
+            border: 3px solid #ffd700;
+            box-shadow: 0 0 25px #ffd700;
+        }
+        
+        .ingredient-emoji {
+            font-size: clamp(2rem, 6vw, 3rem);
+            margin-bottom: 5px;
+        }
+        
+        .ingredient-name {
+            color: #fff;
+            font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+        }
+        
+        .ingredient-arabic {
+            color: #ffd700;
+            font-size: clamp(0.8rem, 2.2vw, 1.1rem);
+            font-weight: bold;
+        }
+        /* Order Summary */
+        
+        .order-summary {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: clamp(15px, 4vw, 25px);
+            margin-top: 20px;
+            text-align: center;
+            border: 2px solid #ffd700;
+        }
+        
+        .order-summary h3 {
+            color: #ffd700;
+            font-size: clamp(1.3rem, 5vw, 1.8rem);
+            margin-bottom: 15px;
+        }
+        
+        .selected-items {
+            color: #fff;
+            font-size: clamp(1rem, 3.5vw, 1.3rem);
+            margin-bottom: 15px;
+            min-height: 60px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+        
+        .place-order {
+            padding: clamp(14px, 4vw, 18px) clamp(30px, 8vw, 50px);
+            font-size: clamp(1.2rem, 5vw, 1.5rem);
+            background: #ffd700;
+            border: none;
+            border-radius: 50px;
+            color: #1e2b38;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid #fff;
+            width: min(100%, 400px);
+            margin: 0 auto;
+            display: block;
+            transition: 0.3s;
+        }
+        
+        .place-order:hover {
+            background: #ffaa00;
+            transform: scale(1.02);
+        }
+        /* Egg Modal */
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: linear-gradient(145deg, #2c3e50, #1e2b38);
+            border: 3px solid #ffd700;
+            border-radius: 30px;
+            padding: 30px 20px;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header .emoji {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .modal-header h2 {
+            color: #ffd700;
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        
+        .modal-options {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+        
+        .modal-option {
+            flex: 1 1 200px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            padding: 25px 15px;
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .modal-option .egg-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .modal-option .egg-name {
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .modal-option .egg-arabic {
+            color: #ffd700;
+            font-size: 1.3rem;
+            margin-top: 5px;
+        }
+        
+        .modal-close {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .modal-close button {
+            background: none;
+            border: 2px solid #ffd700;
+            color: #ffd700;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        /* Chef Panel */
+        
+        .chef-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .chef-header h2 {
+            color: #ffd700;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+        }
+        
+        .stats {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+        
+        .stat-box {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #ffd700;
+            border-radius: 12px;
+            padding: clamp(10px, 3vw, 20px);
+            text-align: center;
+            flex: 1 1 120px;
+        }
+        
+        .stat-number {
+            color: #ffd700;
+            font-size: clamp(1.5rem, 6vw, 2.5rem);
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            color: #fff;
+            font-size: clamp(0.8rem, 2.5vw, 1.1rem);
+        }
+        
+        .orders-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .order-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #ffd700;
+            border-radius: 18px;
+            padding: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .order-card::before {
+            content: "🌙";
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            font-size: 4rem;
+            opacity: 0.1;
+            transform: rotate(45deg);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #ffd700;
+            padding-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .order-name {
+            color: #ffd700;
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+            font-weight: bold;
+        }
+        
+        .order-time {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+        }
+        
+        .order-ingredients {
+            color: #fff;
+            font-size: clamp(1rem, 3.5vw, 1.2rem);
+            margin: 15px 0;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            line-height: 1.6;
+            border: 1px solid #ffd700;
+            word-break: break-word;
+        }
+        
+        .egg-style-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            margin: 10px 0;
+            font-size: clamp(1rem, 3.5vw, 1.2rem);
+            border: 2px solid #fff;
+        }
+        
+        .egg-mrawba {
+            background: #ffd700;
+            color: #1e2b38;
+        }
+        
+        .egg-cooked {
+            background: #c49a6c;
+            color: #fff;
+        }
+        
+        .order-status {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            margin: 10px 5px 5px 0;
+            font-size: clamp(0.9rem, 3vw, 1rem);
+        }
+        
+        .status-pending {
+            background: #ffd700;
+            color: #1e2b38;
+        }
+        
+        .status-completed {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .complete-order,
+        .delete-order {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: clamp(0.9rem, 3vw, 1rem);
+            color: white;
+        }
+        
+        .complete-order {
+            background: #27ae60;
+        }
+        
+        .delete-order {
+            background: #c0392b;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            background: #27ae60;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 50px;
+            animation: slideIn 0.3s;
+            z-index: 1000;
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            border: 2px solid #ffd700;
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .ramadan-countdown {
+            text-align: center;
+            color: #ffd700;
+            margin: 15px 0;
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 50px;
+            border: 1px solid #ffd700;
+        }
+        
+        button,
+        .ingredient-card,
+        .modal-option {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+    </style>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+</head>
+
+<body>
+    <!-- Ramadan Decorations -->
+    <div class="ramadan-lanterns">
+        <span class="lantern">🏮</span>
+        <span class="lantern">🏮</span>
+        <span class="lantern">🏮</span>
+        <span class="lantern">🏮</span>
+        <span class="lantern">🏮</span>
+    </div>
+    <div class="moon-star">🌙 ⭐ 🌙 ⭐ 🌙 ⭐ 🌙</div>
+    <div class="ramadan-message">رمضان كريم • Ramadan Kareem</div>
+
+    <div class="container">
+        <!-- Mode Indicator -->
+        <div id="modeIndicator" class="mode-indicator mode-online">
+            🟢 متصل • Online Mode
+        </div>
+
+        <!-- Panel Selector -->
+        <div class="panel-selector">
+            <button class="panel-btn active" onclick="showPanel('visitor')">
+                <span>👥</span> <span>زائر</span>
+            </button>
+            <button class="panel-btn" onclick="showPanel('chef')" id="chefPanelBtn">
+                <span>👨‍🍳</span> <span>شيف</span>
+                <span id="orderBadge" class="order-badge" style="display: none;">0</span>
+            </button>
+        </div>
+
+        <!-- Visitor Panel -->
+        <div id="visitorPanel" class="panel active">
+            <div class="visitor-header">
+                <h2>🌙 طلب البريك</h2>
+                <p>اختر المكونات اللي تحب</p>
+            </div>
+
+            <div class="name-field">
+                <input type="text" id="visitorName" placeholder="اسمك - Your name" maxlength="20">
+            </div>
+
+            <div class="ingredients-grid" id="ingredientsGrid">
+                <!-- Ingredients loaded by JS -->
+            </div>
+
+            <div class="order-summary">
+                <h3>طلبك</h3>
+                <div id="selectedItems" class="selected-items">
+                    لم تختر أي مكونات بعد
+                </div>
+                <button class="place-order" onclick="placeOrder()">🌟 أطلب البريك</button>
+            </div>
+        </div>
+
+        <!-- Chef Panel -->
+        <div id="chefPanel" class="panel">
+            <div class="chef-header">
+                <h2>👨‍🍳 المطبخ</h2>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalOrders">0</div>
+                        <div class="stat-label">الكل</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="pendingOrders">0</div>
+                        <div class="stat-label">بإنتظار</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ramadan-countdown" id="iftarTimer">
+                ⏰ وقت الإفطار: 🌙
+            </div>
+
+            <div class="orders-container" id="ordersContainer">
+                <!-- Orders loaded by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Egg Selection Modal -->
+    <div id="eggModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="emoji">🥚</span>
+                <h2>كيف تريد البيض؟</h2>
+                <p>How do you want your egg?</p>
+            </div>
+
+            <div class="modal-options">
+                <div class="modal-option" onclick="selectEggStyle('mrawba')">
+                    <div class="egg-emoji">🥚✨</div>
+                    <div class="egg-name">مرواة</div>
+                    <div class="egg-arabic">(على الوجه)</div>
+                </div>
+
+                <div class="modal-option" onclick="selectEggStyle('cooked')">
+                    <div class="egg-emoji">🥚🍳</div>
+                    <div class="egg-name">مشوي</div>
+                    <div class="egg-arabic">(مطيب)</div>
+                </div>
+            </div>
+
+            <div class="modal-close">
+                <button onclick="closeEggModal()">إلغاء • Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== FIREBASE CONFIG ==========
+        const firebaseConfig = {
+            apiKey: "AIzaSyBi-UPuR1ql9VUaDmAdqrQilg9LBVsG3c8",
+            authDomain: "brik-ramadan.firebaseapp.com",
+            projectId: "brik-ramadan",
+            storageBucket: "brik-ramadan.firebasestorage.app",
+            messagingSenderId: "704340939586",
+            appId: "1:704340939586:web:60cf5a6d662b79ab70aedb",
+            measurementId: "G-VFGXT9CBJL"
+        };
+
+        // ========== DUAL MODE SETUP ==========
+        let app;
+        let database;
+        let ordersRef;
+        let isOnline = false;
+        let orders = []; // Local orders array
+        let lastOrderCount = 0;
+
+        // Try to connect to Firebase
+        try {
+            app = firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+            ordersRef = database.ref('orders');
+
+            // Check connection
+            const connectedRef = database.ref('.info/connected');
+            connectedRef.on('value', (snap) => {
+                if (snap.val() === true) {
+                    isOnline = true;
+                    document.getElementById('modeIndicator').innerHTML = '🟢 متصل • Online Mode';
+                    document.getElementById('modeIndicator').className = 'mode-indicator mode-online';
+
+                    // Load orders from Firebase
+                    loadFirebaseOrders();
+                } else {
+                    isOnline = false;
+                    document.getElementById('modeIndicator').innerHTML = '🟡 غير متصل • Offline Mode (Local Storage)';
+                    document.getElementById('modeIndicator').className = 'mode-indicator mode-offline';
+
+                    // Load orders from localStorage
+                    loadLocalOrders();
+                }
+            });
+        } catch (e) {
+            console.log('Firebase failed, using offline mode');
+            isOnline = false;
+            document.getElementById('modeIndicator').innerHTML = '🔴 وضع غير متصل • Offline Mode';
+            document.getElementById('modeIndicator').className = 'mode-indicator mode-error';
+            loadLocalOrders();
+        }
+
+        // ========== LOAD ORDERS ==========
+        function loadFirebaseOrders() {
+            ordersRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    orders = Object.keys(data).map(key => ({
+                        ...data[key],
+                        firebaseKey: key,
+                        source: 'firebase'
+                    }));
+                    orders.sort((a, b) => b.id - a.id);
+
+                    // Check for new orders
+                    const pendingCount = orders.filter(o => !o.completed).length;
+                    if (pendingCount > lastOrderCount && pendingCount > 0) {
+                        showNotification('🆕 طلب جديد! افحص المطبخ', 'new-order');
+                    }
+                    lastOrderCount = pendingCount;
+
+                    updateChefDisplay();
+                } else {
+                    orders = [];
+                    updateChefDisplay();
+                }
+            });
+        }
+
+        function loadLocalOrders() {
+            const localOrders = localStorage.getItem('brikOfflineOrders');
+            if (localOrders) {
+                orders = JSON.parse(localOrders);
+                orders.sort((a, b) => b.id - a.id);
+            } else {
+                orders = [];
+            }
+            updateChefDisplay();
+        }
+
+        function saveLocalOrders() {
+            localStorage.setItem('brikOfflineOrders', JSON.stringify(orders));
+        }
+
+        // ========== INGREDIENTS ==========
+        const ingredients = [{
+            id: 1,
+            name: 'Egg - بيض',
+            arabic: 'بيض',
+            emoji: '🥚'
+        }, {
+            id: 2,
+            name: 'Thon - تونة',
+            arabic: 'تونة',
+            emoji: '🐟'
+        }, {
+            id: 3,
+            name: 'Jben Merhy',
+            arabic: 'جبن مرحى',
+            emoji: '🧀'
+        }, {
+            id: 4,
+            name: 'Capers',
+            arabic: 'كبار',
+            emoji: '🫒'
+        }, {
+            id: 5,
+            name: 'Parsley',
+            arabic: 'بقدونس',
+            emoji: '🌿'
+        }, {
+            id: 6,
+            name: 'Harissa',
+            arabic: 'هريسة',
+            emoji: '🌶️'
+        }, {
+            id: 7,
+            name: 'Onions',
+            arabic: 'بصل',
+            emoji: '🧅'
+        }];
+
+        let currentVisitor = {
+            selectedIngredients: [],
+            eggStyle: 'mrawba',
+            pendingEggSelection: false
+        };
+
+        // Load ingredients
+        function loadIngredients() {
+            const grid = document.getElementById('ingredientsGrid');
+            grid.innerHTML = '';
+            ingredients.forEach(ingredient => {
+                const card = document.createElement('div');
+                card.className = 'ingredient-card';
+                card.onclick = () => toggleIngredient(ingredient.id);
+                card.innerHTML = `
+                    <div class="ingredient-emoji">${ingredient.emoji}</div>
+                    <div class="ingredient-name">${ingredient.name}</div>
+                    <div class="ingredient-arabic">${ingredient.arabic}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Toggle ingredient
+        function toggleIngredient(ingredientId) {
+            const index = currentVisitor.selectedIngredients.indexOf(ingredientId);
+
+            if (index === -1) {
+                currentVisitor.selectedIngredients.push(ingredientId);
+
+                if (ingredientId === 1) {
+                    currentVisitor.pendingEggSelection = true;
+                    showEggModal();
+                }
+            } else {
+                currentVisitor.selectedIngredients.splice(index, 1);
+
+                if (ingredientId === 1) {
+                    currentVisitor.eggStyle = 'mrawba';
+                    currentVisitor.pendingEggSelection = false;
+                }
+            }
+
+            updateSelectedUI();
+            updateSelectedItems();
+        }
+
+        // Show egg modal
+        function showEggModal() {
+            document.getElementById('eggModal').classList.add('active');
+        }
+
+        // Close egg modal
+        function closeEggModal() {
+            document.getElementById('eggModal').classList.remove('active');
+
+            if (currentVisitor.pendingEggSelection && currentVisitor.selectedIngredients.includes(1)) {
+                const eggIndex = currentVisitor.selectedIngredients.indexOf(1);
+                currentVisitor.selectedIngredients.splice(eggIndex, 1);
+                currentVisitor.eggStyle = 'mrawba';
+                currentVisitor.pendingEggSelection = false;
+                updateSelectedUI();
+                updateSelectedItems();
+            }
+        }
+
+        // Select egg style
+        function selectEggStyle(style) {
+            currentVisitor.eggStyle = style;
+            currentVisitor.pendingEggSelection = false;
+            closeEggModal();
+            updateSelectedItems();
+            showNotification(`البيض: ${style === 'mrawba' ? 'مرواة' : 'مشوي'}`);
+        }
+
+        // Update UI
+        function updateSelectedUI() {
+            document.querySelectorAll('.ingredient-card').forEach((card, index) => {
+                if (currentVisitor.selectedIngredients.includes(ingredients[index].id)) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+        }
+
+        // Update selected items
+        function updateSelectedItems() {
+            const selectedDiv = document.getElementById('selectedItems');
+            if (currentVisitor.selectedIngredients.length === 0) {
+                selectedDiv.innerHTML = 'لم تختر أي مكونات بعد';
+                return;
+            }
+
+            let selectedText = '';
+            currentVisitor.selectedIngredients.forEach(id => {
+                const ing = ingredients.find(i => i.id === id);
+                selectedText += `${ing.emoji} ${ing.name} `;
+                if (id === 1) {
+                    selectedText += `(${currentVisitor.eggStyle === 'mrawba' ? 'مرواة' : 'مشوي'}) `;
+                }
+            });
+
+            selectedDiv.innerHTML = selectedText;
+        }
+
+        // ========== PLACE ORDER (WORKS OFFLINE & ONLINE) ==========
+        function placeOrder() {
+            const nameInput = document.getElementById('visitorName');
+            const visitorName = nameInput.value.trim();
+
+            if (!visitorName) {
+                alert('الرجاء إدخال اسمك - Please enter your name');
+                nameInput.focus();
+                return;
+            }
+
+            if (currentVisitor.selectedIngredients.length === 0) {
+                alert('الرجاء اختيار المكونات - Please select ingredients');
+                return;
+            }
+
+            if (currentVisitor.selectedIngredients.includes(1) && currentVisitor.pendingEggSelection) {
+                showEggModal();
+                return;
+            }
+
+            const order = {
+                id: Date.now(),
+                name: visitorName,
+                ingredients: [...currentVisitor.selectedIngredients],
+                eggStyle: currentVisitor.eggStyle,
+                timestamp: new Date().toLocaleTimeString(),
+                date: new Date().toLocaleDateString(),
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            if (isOnline) {
+                // ONLINE: Save to Firebase
+                ordersRef.push(order)
+                    .then(() => {
+                        // Reset
+                        currentVisitor.selectedIngredients = [];
+                        currentVisitor.eggStyle = 'mrawba';
+                        currentVisitor.pendingEggSelection = false;
+                        updateSelectedUI();
+                        updateSelectedItems();
+
+                        showNotification(`✅ تم استلام طلبك يا ${visitorName}! بشه طيبة`, 'success');
+                    })
+                    .catch(error => {
+                        // If Firebase fails, save locally
+                        saveOrderLocally(order, visitorName);
+                    });
+            } else {
+                // OFFLINE: Save to localStorage
+                saveOrderLocally(order, visitorName);
+            }
+        }
+
+        function saveOrderLocally(order, visitorName) {
+            orders.push(order);
+            saveLocalOrders();
+
+            // Update badge
+            const pendingCount = orders.filter(o => !o.completed).length;
+            const badge = document.getElementById('orderBadge');
+            badge.textContent = pendingCount;
+            badge.style.display = 'inline-block';
+
+            // Reset
+            currentVisitor.selectedIngredients = [];
+            currentVisitor.eggStyle = 'mrawba';
+            currentVisitor.pendingEggSelection = false;
+            updateSelectedUI();
+            updateSelectedItems();
+
+            showNotification(`✅ تم استلام طلبك يا ${visitorName}! (وضع غير متصل)`, 'success');
+
+            // Update chef display if open
+            updateChefDisplay();
+        }
+
+        // ========== CHEF PANEL ==========
+        function updateChefDisplay() {
+            const container = document.getElementById('ordersContainer');
+            const totalOrders = document.getElementById('totalOrders');
+            const pendingOrders = document.getElementById('pendingOrders');
+            const badge = document.getElementById('orderBadge');
+
+            const pending = orders.filter(o => !o.completed).length;
+            totalOrders.textContent = orders.length;
+            pendingOrders.textContent = pending;
+
+            // Update badge
+            if (pending > 0 && !document.getElementById('chefPanel').classList.contains('active')) {
+                badge.textContent = pending;
+                badge.style.display = 'inline-block';
+            } else {
+                badge.style.display = 'none';
+            }
+
+            if (orders.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #fff; padding: 30px;">لا توجد طلبات</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+
+            orders.forEach(order => {
+                        const card = document.createElement('div');
+                        card.className = 'order-card';
+                        if (order.completed) card.style.opacity = '0.7';
+
+                        let ingredientsList = '';
+                        order.ingredients.forEach(id => {
+                            const ing = ingredients.find(i => i.id === id);
+                            if (ing) {
+                                ingredientsList += `${ing.emoji} ${ing.name} `;
+                            }
+                        });
+
+                        card.innerHTML = `
+                    <div class="order-header">
+                        <span class="order-name">${order.name}</span>
+                        <span class="order-time">${order.timestamp || new Date(order.id).toLocaleTimeString()}</span>
+                    </div>
+                    <div class="order-ingredients">${ingredientsList}</div>
+                    
+                    <div class="egg-style-badge ${order.eggStyle === 'mrawba' ? 'egg-mrawba' : 'egg-cooked'}">
+                        ${order.eggStyle === 'mrawba' ? '🥚✨ مرواة' : '🥚🍳 مشوي'}
+                    </div>
+                    
+                    <div class="order-status ${order.completed ? 'status-completed' : 'status-pending'}">
+                        ${order.completed ? '✅ مكتمل' : '⏳ بإنتظار'}
+                    </div>
+                    
+                    <div class="order-actions">
+                        ${!order.completed ? `
+                            <button class="complete-order" onclick="completeOrder('${order.firebaseKey || order.id}')">
+                                ✅ جاهز
+                            </button>
+                        ` : ''}
+                        <button class="delete-order" onclick="deleteOrder('${order.firebaseKey || order.id}')">
+                            🗑️ حذف
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Complete order (works for both modes)
+        function completeOrder(id) {
+            if (isOnline) {
+                // Firebase mode
+                ordersRef.child(id).update({
+                    completed: true
+                }).then(() => {
+                    showNotification('✅ تم تجهيز الطلب!', 'success');
+                });
+            } else {
+                // Offline mode
+                const order = orders.find(o => o.firebaseKey === id || o.id == id);
+                if (order) {
+                    order.completed = true;
+                    saveLocalOrders();
+                    updateChefDisplay();
+                    showNotification('✅ تم تجهيز الطلب!', 'success');
+                }
+            }
+        }
+
+        // Delete order (works for both modes)
+        function deleteOrder(id) {
+            if (confirm('حذف الطلب؟')) {
+                if (isOnline) {
+                    ordersRef.child(id).remove()
+                        .then(() => {
+                            showNotification('🗑️ تم الحذف', 'success');
+                        });
+                } else {
+                    orders = orders.filter(o => o.firebaseKey !== id && o.id != id);
+                    saveLocalOrders();
+                    updateChefDisplay();
+                    showNotification('🗑️ تم الحذف', 'success');
+                }
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        // Switch panels
+        function showPanel(panel) {
+            document.getElementById('visitorPanel').classList.remove('active');
+            document.getElementById('chefPanel').classList.remove('active');
+            document.querySelectorAll('.panel-btn').forEach(btn => btn.classList.remove('active'));
+            
+            if (panel === 'visitor') {
+                document.getElementById('visitorPanel').classList.add('active');
+                document.querySelectorAll('.panel-btn')[0].classList.add('active');
+            } else {
+                document.getElementById('chefPanel').classList.add('active');
+                document.querySelectorAll('.panel-btn')[1].classList.add('active');
+                document.getElementById('orderBadge').style.display = 'none';
+                updateChefDisplay(); // Refresh when showing chef panel
+            }
+        }
+
+        // Iftar timer
+        function updateIftarTimer() {
+            const now = new Date();
+            const iftar = new Date();
+            iftar.setHours(18, 30, 0);
+            
+            if (now > iftar) iftar.setDate(iftar.getDate() + 1);
+            
+            const diff = iftar - now;
+            const hours = Math.floor(diff / 3600000);
+            const minutes = Math.floor((diff % 3600000) / 60000);
+            const seconds = Math.floor((diff % 60000) / 1000);
+            
+            document.getElementById('iftarTimer').innerHTML = 
+                `⏰ وقت الإفطار: ${hours}:${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')} 🌙`;
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('eggModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEggModal();
+        });
+
+        // Initialize
+        loadIngredients();
+        setInterval(updateIftarTimer, 1000);
+    </script>
+</body>
+
+</html>
